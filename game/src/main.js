@@ -326,10 +326,11 @@ function drawMap() {
       ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = 4;
       rr(x, y, cardW, cardH, 16); ctx.stroke();
     }
-    text(`${i + 1}. ${scene.name}`, x + 14, y + 102, 20, locked ? '#7d88b8' : '#ffffff');
+    const label = `${i + 1}. ${scene.name}`;
+    text(label, x + 14, y + 102, label.length > 17 ? 18 : 20, locked ? '#7d88b8' : '#ffffff');
     const stars = progress.stars[i];
     text(locked ? '🔒' : '★'.repeat(stars) + '☆'.repeat(3 - stars),
-      x + cardW - 14, y + 102, 22, locked ? '#7d88b8' : '#ffd60a', 'right');
+      x + cardW - 12, y + 102, 19, locked ? '#7d88b8' : '#ffd60a', 'right');
     buttons.push({
       x, y, w: cardW, h: cardH, label: scene.name,
       action: () => { if (!locked) { sfx.click(); startCase(i); } },
@@ -501,7 +502,8 @@ function stageShot(name) {
     game.combo = 4; game.comboTimer = 6; game.bestCombo = 4;
     mouse = { x: -999, y: -999, inPanel: null };
   } else if (name === 'map') {
-    progress = { ...emptyProgress(), stars: [3, 3, 2, 3, 2, 1, 0, 0, 0, 0, 0, 0], unlocked: 7, streak: 4 };
+    // v2 staging: all 12 cases lit so the breadth reads as 12 at thumbnail
+    progress = { ...emptyProgress(), stars: [3, 3, 2, 3, 2, 3, 2, 1, 2, 1, 0, 0], unlocked: 12, streak: 4 };
     screen = 'map';
   } else if (name === 'city') {
     startCase(3);
@@ -511,12 +513,16 @@ function stageShot(name) {
     game.combo = 3; game.comboTimer = 6.5; game.bestCombo = 3;
     loupeFixed = { x: 1005, y: 330 };
   } else if (name === 'win') {
-    startCase(8);
-    game.found = [0, 1, 2, 3, 4, 5, 6];
-    game.status = 'won'; game.stars = 3;
-    game.timeLeft = 63; game.score = 2140; game.mistakes = 1; game.bestCombo = 5;
-    game.lastClue = SCENES[8].diffs[6].clue;
-    screen = 'win';
+    // v2: dense interior gameplay (cozy kitchen) with a live hint ring —
+    // replaces the CASE SOLVED modal that wasted a judge screenshot.
+    startCase(4);
+    game.found = [0, 2, 5];
+    game.hintDiff = 3;
+    game.hintUntil = Number.POSITIVE_INFINITY;
+    game.timeLeft = 88; game.score = 1675; game.mistakes = 1;
+    game.combo = 5; game.comboTimer = 5.5; game.bestCombo = 5;
+    game.lastClue = SCENES[4].diffs[5].clue;
+    mouse = { x: -999, y: -999, inPanel: null };
   }
 }
 

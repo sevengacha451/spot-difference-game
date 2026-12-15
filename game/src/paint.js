@@ -558,6 +558,141 @@ const PAINTERS = {
   },
 };
 
+// v2: deterministic painted texture so scenes read "richly painted" at
+// thumbnail size. Identical in both variants — never a false difference.
+function seededRand(seedStr) {
+  let h = 2166136261;
+  for (const ch of seedStr) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return () => { h = Math.imul(h ^ (h >>> 15), 2246822519); h ^= h >>> 13; return ((h >>> 0) % 10000) / 10000; };
+}
+
+function texture(ctx, scene) {
+  const rnd = seededRand(scene.id);
+  const gy = scene.ground.y;
+  const dark = scene.backdrop === 'city' || scene.backdrop === 'snow';
+  // sky grain / stars / sparkle
+  for (let i = 0; i < 90; i++) {
+    const x = rnd() * SCENE_W, y = rnd() * gy * 0.92;
+    ctx.globalAlpha = dark ? 0.35 + rnd() * 0.6 : 0.05 + rnd() * 0.1;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(x, y, dark ? 1 + rnd() * 1.8 : 2 + rnd() * 4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  if (scene.backdrop === 'sea') {
+    // sun/moon glitter path + foam + pier posts in the foreground water
+    ctx.strokeStyle = 'rgba(255,240,190,0.55)'; ctx.lineCap = 'round';
+    for (let i = 0; i < 34; i++) {
+      const y = gy + 12 + rnd() * (SCENE_H - gy - 24);
+      const x = 60 + rnd() * 480, w = 14 + rnd() * 46;
+      ctx.lineWidth = 2 + rnd() * 3;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    for (let i = 0; i < 46; i++) {
+      ctx.beginPath();
+      ctx.ellipse(rnd() * SCENE_W, gy + 8 + rnd() * (SCENE_H - gy - 16), 3 + rnd() * 7, 1.6 + rnd() * 2.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(70,45,25,0.75)';
+    for (const px of [36, 150, 452, 556]) ctx.fillRect(px, SCENE_H - 58, 13, 58);
+    ctx.fillStyle = 'rgba(70,45,25,0.5)';
+    ctx.fillRect(0, SCENE_H - 62, SCENE_W, 9);
+    // distant sail silhouettes on the horizon
+    ctx.fillStyle = 'rgba(40,40,80,0.35)';
+    for (const [sx, ss] of [[238, 26], [392, 18]]) {
+      ctx.beginPath();
+      ctx.moveTo(sx, gy - ss); ctx.lineTo(sx, gy - 2); ctx.lineTo(sx + ss * 0.8, gy - 2);
+      ctx.closePath(); ctx.fill();
+      ctx.fillRect(sx - ss * 0.7, gy - 4, ss * 1.7, 5);
+    }
+  } else if (scene.backdrop === 'hills') {
+    // pine silhouette ridge + grass tufts + flower dots
+    ctx.fillStyle = 'rgba(24,70,44,0.5)';
+    for (let x = 6; x < SCENE_W; x += 34) {
+      const hgt = 34 + rnd() * 30;
+      ctx.beginPath();
+      ctx.moveTo(x, gy - hgt); ctx.lineTo(x - 15, gy + 4); ctx.lineTo(x + 15, gy + 4);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(20,90,50,0.65)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (let i = 0; i < 60; i++) {
+      const x = rnd() * SCENE_W, y = gy + 14 + rnd() * (SCENE_H - gy - 20);
+      ctx.beginPath();
+      ctx.moveTo(x, y); ctx.lineTo(x - 4, y - 11);
+      ctx.moveTo(x + 5, y); ctx.lineTo(x + 6, y - 13);
+      ctx.moveTo(x + 10, y); ctx.lineTo(x + 15, y - 10);
+      ctx.stroke();
+    }
+    const cols = ['#ef6aa5', '#ffd60a', '#ffffff', '#ff8fa3'];
+    for (let i = 0; i < 42; i++) {
+      ctx.fillStyle = cols[i % 4];
+      ctx.beginPath();
+      ctx.arc(rnd() * SCENE_W, gy + 16 + rnd() * (SCENE_H - gy - 24), 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (scene.backdrop === 'town' || scene.backdrop === 'city') {
+    // pavement grid + road dashes / crosswalk
+    ctx.strokeStyle = dark ? 'rgba(255,255,255,0.14)' : 'rgba(90,70,50,0.25)';
+    ctx.lineWidth = 3;
+    for (let x = 0; x <= SCENE_W; x += 60) {
+      ctx.beginPath(); ctx.moveTo(x, gy + 6); ctx.lineTo(x - 30, SCENE_H); ctx.stroke();
+    }
+    for (let i = 1; i <= 3; i++) {
+      const y = gy + i * ((SCENE_H - gy) / 3.4);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(SCENE_W, y); ctx.stroke();
+    }
+    ctx.fillStyle = dark ? 'rgba(255,230,120,0.75)' : 'rgba(255,255,255,0.65)';
+    for (let x = 18; x < SCENE_W; x += 86) ctx.fillRect(x, SCENE_H - 26, 46, 9);
+    if (dark) {
+      const neon = ['#ff5d8f', '#00e5ff', '#ffd60a', '#9b5de5'];
+      for (let i = 0; i < 16; i++) {
+        ctx.globalAlpha = 0.5 + rnd() * 0.5;
+        ctx.fillStyle = neon[i % 4];
+        ctx.beginPath();
+        ctx.arc(rnd() * SCENE_W, 30 + rnd() * (gy - 90), 2.5 + rnd() * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+  } else if (scene.backdrop === 'wall') {
+    // wallpaper motif + wainscot panels + patterned rug
+    ctx.fillStyle = 'rgba(150,105,60,0.16)';
+    for (let y = 26; y < gy - 70; y += 44)
+      for (let x = 22 + ((y / 44) % 2) * 22; x < SCENE_W; x += 44) {
+        ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(150,105,60,0.3)'; ctx.fill();
+        ctx.fillStyle = 'rgba(150,105,60,0.16)';
+      }
+    ctx.strokeStyle = 'rgba(110,72,40,0.45)'; ctx.lineWidth = 4;
+    for (let x = 18; x < SCENE_W - 60; x += 118) ctx.strokeRect(x, gy - 48, 96, 40);
+    ctx.fillStyle = 'rgba(160,60,70,0.5)';
+    ctx.beginPath(); ctx.ellipse(300, SCENE_H - 34, 252, 30, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,220,170,0.7)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(300, SCENE_H - 34, 218, 22, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(300, SCENE_H - 34, 150, 14, 0, 0, Math.PI * 2); ctx.stroke();
+  } else if (scene.backdrop === 'snow') {
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (let i = 0; i < 12; i++) {
+      ctx.beginPath();
+      ctx.ellipse(rnd() * SCENE_W, gy + 18 + rnd() * (SCENE_H - gy - 30), 34 + rnd() * 46, 9 + rnd() * 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(140,170,210,0.55)';
+    for (let i = 0; i < 18; i++) {
+      ctx.beginPath();
+      ctx.ellipse(40 + i * 30 + rnd() * 8, SCENE_H - 30 - (i % 2) * 16, 9, 4.5, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  // soft vignette for painted depth
+  const v = ctx.createRadialGradient(300, 225, 190, 300, 235, 460);
+  v.addColorStop(0, 'rgba(10,10,30,0)');
+  v.addColorStop(1, 'rgba(10,10,30,0.2)');
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, SCENE_W, SCENE_H);
+}
+
 function backdrop(ctx, scene) {
   const g = ctx.createLinearGradient(0, 0, 0, SCENE_H);
   g.addColorStop(0, scene.sky[0]);
@@ -622,11 +757,24 @@ function backdrop(ctx, scene) {
       ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
     }
   }
+  texture(ctx, scene);
 }
+
+const NO_SHADOW = new Set(['sun', 'moon', 'cloud', 'bird', 'balloon', 'kite',
+  'star', 'butterfly', 'bee', 'fish', 'wave', 'window', 'clock', 'shelf']);
 
 function drawElement(ctx, el) {
   const painter = PAINTERS[el.k];
   if (!painter) return;
+  if (!NO_SHADOW.has(el.k)) {
+    // soft contact shadow — part of the element, moves/resizes with it
+    ctx.save();
+    ctx.fillStyle = 'rgba(12,14,36,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(el.x + el.s * 0.14, el.y + el.s * 1.28, el.s * 1.02, el.s * 0.26, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
   ctx.save();
   ctx.translate(el.x, el.y);
   if (el.flip) ctx.scale(-1, 1);

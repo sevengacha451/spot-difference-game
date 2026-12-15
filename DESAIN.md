@@ -1,7 +1,6 @@
 # DESAIN — WHAT CHANGED AT DAWN
 
-Judul entri (pitch): **WHAT CHANGED AT DAWN — spot-the-difference detective: 12 painted
-scenes, 84 story clues, blink-compare, zoom loupe, combo chains, daily case (v1)**
+Judul entri (pitch): **WHAT CHANGED AT DAWN v2 — spot-the-difference detective: 12 richly painted scenes, 84 story clues, blink-compare, zoom loupe, combo chains, daily case**
 
 ## Bar kompetisi (riset 15 Des 2026, 11:10 WIB)
 131 submisi dalam 10 menit pertama; judul terkuat 24–29 kata pitch penuh
@@ -48,3 +47,16 @@ panel, cincin, counter harus tetap terbaca — perbesar elemen, bukan tambah
 detail kecil. Screenshot lain: peta 12 kasus + bintang; kota malam di tengah
 permainan + loupe terlihat; layar kasus selesai + bintang + cerita utuh.
 Mode `?shot=cover|map|city|win` deterministik (seed tetap, timer diam).
+
+## v2 (15 Des 2026, sesudah round 1: 2.168/9.926, 58,6%)
+Kritik dingin v1: cover terbaca + cincin jelas, tapi scene renggang/flat
+dibanding klaim "12 painted scenes"; map scene 8-12 terkunci/redup terbaca
+hanya 7; screenshot solved tertutup modal. V2: lapisan tekstur terlukis
+deterministik per backdrop (kilau air + tiang dermaga + siluet layar jauh,
+punggungan pinus + rumput + bunga, grid trotoar + marka jalan + neon,
+motif wallpaper + panel wainscot + karpet bermotif, gundukan salju +
+jejak kaki), bayangan kontak tiap elemen, vignette lembut — identik di
+kedua panel, bukan perbedaan palsu. Staging map: 12 kasus menyala semua,
+jarak nama/bintang dibetulkan. Screenshot 4 diganti gameplay interior
+dapur padat dengan cincin hint aktif. Judul pitch v2 menyebut "richly
+painted" sesuai yang terlihat.

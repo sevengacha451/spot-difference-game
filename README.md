@@ -4,8 +4,7 @@
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/sevengacha451/spot-difference-game/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 [![reward](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/sevengacha451/spot-difference-game/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 
-**WHAT CHANGED AT DAWN — spot-the-difference detective: 12 painted scenes,
-84 story clues, blink-compare, zoom loupe, combo chains, daily case (v1)**
+**WHAT CHANGED AT DAWN v2 — spot-the-difference detective: 12 richly painted scenes, 84 story clues, blink-compare, zoom loupe, combo chains, daily case**
 
 Every difference is a clue. Twelve painted places were rearranged overnight —
 a waterfront at dawn, a neon city, a cozy kitchen, a snow village — and each
@@ -27,7 +26,9 @@ story is revealed.
   mode (+20 seconds per clue, seeded scene sequence, cumulative score)
 - Timer per case, 3 pulsing hints, wrong click = −5 seconds and a broken
   combo, pause/restart, generated WebAudio SFX, fully offline, no assets —
-  every scene is drawn procedurally on canvas
+  every scene is drawn procedurally on canvas, with v2 painted texture
+  (water glitter and pier posts, pine ridges and flower fields, neon streets,
+  wallpaper and rugs, snow drifts), contact shadows and a soft vignette
 
 ## How to play
 
